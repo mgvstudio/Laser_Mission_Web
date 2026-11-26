@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161e2d">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<title>AWS AI Security · Laser Mission</title>
+<link rel="preload" href="img/fonts/AmazonEmberDisplay_Bd.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+  @font-face{font-family:'Amazon Ember';src:url('img/fonts/AmazonEmberDisplay_Rg.ttf') format('truetype');font-weight:100 500;font-style:normal;font-display:swap}
+  @font-face{font-family:'Amazon Ember';src:url('img/fonts/AmazonEmberDisplay_Bd.ttf') format('truetype');font-weight:600 900;font-style:normal;font-display:swap}
+  :root{--bg:#161e2d;--surface:#232f3e;--line:rgba(213,219,219,.18);--line2:rgba(213,219,219,.38);--txt:#ffffff;--txt2:#d5dbdb;--mut:#aab7b8;
+    --ink:#ff9900;--ink2:#ec7211;--accent:#ff9900;--sand:#ffc46b;--cyan:#2bd4ff;--font:'Amazon Ember',Arial,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:var(--font);overflow:hidden}
+  #scene{position:fixed;inset:0;display:block;touch-action:none}
+  #menu{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;padding:16px;overflow:auto;z-index:5;
+    background:linear-gradient(#232f3e,#0f1620)}
+  #menu[hidden]{display:none}
+  .card{max-width:470px;width:100%;text-align:center;margin:auto}
+  .banner{display:block;width:100%;border-radius:12px;margin:0 0 16px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+  .logo{display:block;width:150px;margin:8px auto 18px}
+  .eyebrow{color:var(--sand);font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:600}
+  h1{font-size:clamp(36px,10vw,58px);margin:4px 0 0;font-weight:700;line-height:1.05}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--txt2);margin:10px 0 18px;font-size:15px}
+  .row{display:flex;gap:10px;margin-bottom:6px}
+  .row label{flex:1;text-align:left;font-size:12px;color:var(--mut)}
+  input{width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--txt);font:600 16px var(--font)}
+  .btn{display:block;width:100%;padding:16px;margin:10px 0;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:#161e2d;
+    font:700 18px var(--font);cursor:pointer;transition:transform .08s,background .15s}
+  .btn:hover{background:var(--ink2)} .btn:active{transform:scale(.97)}
+  .btn.ghost{background:var(--surface);border-color:var(--line2);color:var(--txt)}
+  .btn:disabled{opacity:.35;cursor:not-allowed} .btn[hidden]{display:none}
+  .status{min-height:20px;font-size:13px;color:var(--mut)}
+  .how{margin-top:16px;text-align:left;font-size:14px;line-height:1.5;color:var(--txt2);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+  .how b{color:var(--sand)} .how p{margin:6px 0}
+  #btnExit{display:none;position:fixed;top:14px;right:14px;z-index:4;padding:10px 16px;border-radius:999px;border:1px solid var(--line2);
+    background:rgba(35,47,62,.85);color:var(--txt);font:600 14px var(--font);cursor:pointer}
+  #spec{display:none;position:fixed;left:14px;top:14px;z-index:4;min-width:300px;max-width:46vw;background:rgba(35,47,62,.88);border:1px solid var(--cyan);border-radius:12px;padding:12px 16px;font-size:15px}
+  #spec .t{font-weight:700;font-size:18px;color:var(--sand)} #spec .t2{color:var(--txt2);margin:2px 0 8px}
+  #spec .r{display:flex;justify-content:space-between;gap:16px;padding:4px 0;border-top:1px solid var(--line)} #spec .r span{color:var(--txt2)}
+  #help{display:none;position:fixed;left:14px;bottom:12px;z-index:4;font-size:13px;color:var(--txt2);background:rgba(35,47,62,.8);padding:8px 12px;border-radius:10px}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="menu">
+  <div class="card">
+    <img class="logo" src="img/aws-logo-white.png" alt="AWS">
+    <div class="eyebrow">AI Security</div>
+    <h1>Laser <span>Mission</span></h1>
+    <p class="sub">Protege los datos. Evita las amenazas. Misión cooperativa de 1 a 6 jugadores.</p>
+    <div class="row">
+      <label>Tu nombre<input id="inName" maxlength="14" placeholder="Jugador"></label>
+      <label>Sala<input id="inRoom" maxlength="10" placeholder="AWS" style="text-transform:uppercase"></label>
+    </div>
+    <button class="btn" id="btnAR">Entrar en realidad mixta</button>
+    <button class="btn" id="btnVR" hidden>Entrar en visor (VR)</button>
+    <button class="btn ghost" id="btnSpec">Pantalla de espectador</button>
+    <button class="btn ghost" id="btnScreen">Probar en pantalla</button>
+    <div class="status" id="arStatus">Revisando el visor…</div>
+    <div class="how">
+      <p><b>Sala:</b> todos escriben el mismo nombre de sala. El primero en entrar es el <b>administrador</b>.</p>
+      <p><b>Administrador:</b> coloca el área (el rectángulo azul te sigue; gatillo = fijar) y puede moverla cuando quiera: se mueve para todos.</p>
+      <p><b>Dos o más lentes:</b> todos escriben la misma <b>Sala</b>. Cada quien coloca el área en sus propios lentes, en el mismo lugar del cuarto: aprieta <b>MARCAR ESQUINAS</b> y toca con la punta del control, en el piso, las mismas dos esquinas del fondo (pon una cinta en cada una). El administrador decide el tamaño y comienza la misión.</p>
+      <p><b>Pantalla de espectador:</b> en una computadora o tele, escribe la misma sala y elige <b>Pantalla de espectador</b> para ver a los jugadores, los láseres y el marcador en vivo.</p>
+      <p><b>Misión:</b> cruza los láseres y mantén tu control junto a las tarjetas en amenaza para asegurarlas. Agáchate, salta y rodea: tocar un láser baja la integridad del equipo.</p>
+      <p><b>Pantalla:</b> W A S D para moverte, arrastra para mirar, C para agacharte, Espacio para saltar.</p>
+    </div>
+  </div>
+</div>
+<button id="btnExit">Salir</button>
+<div id="spec"></div>
+<div id="help">W A S D moverte · arrastra para mirar · C agacharte · Espacio saltar · clic en el menú</div>
+<script type="module" src="js/laser.js?v=20"></script>
+</body>
+</html>
